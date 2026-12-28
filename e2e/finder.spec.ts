@@ -163,7 +163,7 @@ test.describe("検索結果", () => {
     await expect(page.getByRole("radiogroup", { name: "移動手段" })).toHaveCount(0);
   });
 
-  test("年末年始に出発する検索には、休みが反映されていないことを知らせる", async ({ page }) => {
+  test("年末年始に出発する検索には、休みの施設が多いことを知らせる", async ({ page }) => {
     const notice = page.getByRole("note").filter({ hasText: "年末年始は、休みの施設が多くあります" });
 
     // The clock is in October: only the departure searched for decides.
