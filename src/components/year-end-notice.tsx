@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 /**
- * The year-end and New Year days off are not part of the hours facilities are
- * judged by (the source lists them as free text), so many are shown as open
- * while closed. Shown on the dates of isYearEnd().
+ * The API judges facilities by the year-end and New Year days off it can read
+ * out of the source's free text, but not every facility lists them, and they
+ * move from year to year, so some are shown as open while closed. Shown on
+ * the dates of isYearEnd().
  */
 export default function YearEndNotice({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
