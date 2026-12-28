@@ -11,9 +11,11 @@ import FacilityMap from "@/components/map/facility-map";
 import NewTabMark from "@/components/new-tab-mark";
 import OpeningHoursTimetable from "@/components/opening-hours";
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state";
+import YearEndNotice from "@/components/year-end-notice";
 import { useFacility, useFacilityOpeningHours } from "@/lib/api/queries";
 import { listWasVisited } from "@/lib/navigation";
 import { institutionTypes, siteName } from "@/lib/site";
+import { isYearEnd, japanLocalTime, useCurrentMinute } from "@/lib/time";
 import { safeExternalUrl } from "@/lib/url";
 
 function parseId(value: string | null): number | null {
@@ -45,6 +47,7 @@ export default function FacilityDetail() {
   const id = parseId(useSearchParams().get("id"));
   const facility = useFacility(id);
   const openingHours = useFacilityOpeningHours(id);
+  const now = useCurrentMinute();
 
   if (id === null) {
     return (
@@ -119,7 +122,14 @@ export default function FacilityDetail() {
             </EmptyState>
           </div>
         ) : (
-          <OpeningHoursTimetable openingHours={openingHours.data} isPharmacy={isPharmacy} />
+          <>
+            {now !== null && isYearEnd(japanLocalTime(now)) && (
+              <YearEndNotice className="mt-3">
+                下の{hoursLabel}は通常のものです。年末年始は休みや時間の変更があるため、お出かけの前に、電話やホームページでご確認ください。
+              </YearEndNotice>
+            )}
+            <OpeningHoursTimetable openingHours={openingHours.data} isPharmacy={isPharmacy} />
+          </>
         )}
         {websiteUrl && (
           <p className="mt-3 text-sm leading-relaxed text-muted">

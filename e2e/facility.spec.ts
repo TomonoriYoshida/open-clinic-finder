@@ -15,6 +15,17 @@ test.describe("施設詳細", () => {
     await expect(monday).toContainText("09:00–13:00 / 13:30–17:00");
   });
 
+  test("年末年始は、診療時間が通常のものだと知らせる", async ({ page }) => {
+    const notice = page.getByText("下の診療時間は通常のものです。");
+    await page.goto(facilityPath);
+    await expect(page.locator("dl > div").filter({ hasText: "今日" })).toBeVisible();
+    await expect(notice).toHaveCount(0);
+
+    await page.clock.setFixedTime(new Date("2026-12-30T10:00:00+09:00"));
+    await page.goto(facilityPath);
+    await expect(notice).toBeVisible();
+  });
+
   test("医療情報ネットと照合できない施設は、その旨を表示する", async ({ page, api }) => {
     api.on("openingHours", () => ({ json: { ...fixtures.openingHours, data: null } }));
     await page.goto(facilityPath);
