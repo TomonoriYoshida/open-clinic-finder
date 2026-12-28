@@ -9,6 +9,7 @@ import FacilityResult, { openingStatus, type TravelMode } from "@/components/fac
 import LocationPicker from "@/components/location-picker";
 import FacilityMap, { type MapMarker } from "@/components/map/facility-map";
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state";
+import YearEndNotice from "@/components/year-end-notice";
 import { useFacilities, useMaintenance, useOptions } from "@/lib/api/queries";
 import type { FacilityListQuery } from "@/lib/api/types";
 import { hasDepartmentFilter } from "@/lib/departments";
@@ -16,7 +17,7 @@ import { formatDistance, numberFormatter } from "@/lib/format";
 import { markListVisited } from "@/lib/navigation";
 import { isWithinJapan, parsePlace, roundCoordinate, type NamedPlace } from "@/lib/places";
 import { activeStatus, institutionTypes } from "@/lib/site";
-import { formatJapanLocalTime, formatJapanLocalTimeShort, japanLocalTime, useCurrentMinute } from "@/lib/time";
+import { formatJapanLocalTime, formatJapanLocalTimeShort, isYearEnd, japanLocalTime, useCurrentMinute } from "@/lib/time";
 
 const radiusOptions = [500, 1000, 2000, 5000, 10000, 20000, 50000];
 const defaultRadius = 2000;
@@ -328,6 +329,12 @@ export default function Finder() {
           <LoadingState />
         )}
       </BottomSheet>
+
+      {searchedAt !== null && isYearEnd(searchedAt) && (
+        <YearEndNotice>
+          年末年始の休みは検索結果に反映していません。「受付中」と表示されていても、休みのことがあります。お出かけの前に、電話やホームページでご確認ください。
+        </YearEndNotice>
+      )}
 
       <section aria-live="polite">
         {facilities.isPending ? (

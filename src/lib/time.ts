@@ -33,6 +33,16 @@ export function useCurrentMinute(refreshMinutes = 5): Date | null {
   return now;
 }
 
+/**
+ * Whether a Japan-local "YYYY-MM-DDTHH:mm" is in the days many facilities
+ * take off around New Year: December 28 to January 5. Most list December 29
+ * to January 3; some start on the afternoon of the 28th or end on the 5th.
+ */
+export function isYearEnd(localTime: string): boolean {
+  const monthAndDay = localTime.slice(5, 10);
+  return monthAndDay >= "12-28" || monthAndDay <= "01-05";
+}
+
 /** Days from the Japan-local date of `searchedAt` to that of an ISO time in Japan. */
 function daysAfter(isoTime: string, searchedAt: string): number {
   return Math.round(

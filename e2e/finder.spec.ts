@@ -163,6 +163,28 @@ test.describe("検索結果", () => {
     await expect(page.getByRole("radiogroup", { name: "移動手段" })).toHaveCount(0);
   });
 
+  test("年末年始に出発する検索には、休みが反映されていないことを知らせる", async ({ page }) => {
+    const notice = page.getByRole("note").filter({ hasText: "年末年始は、休みの施設が多くあります" });
+
+    // The clock is in October: only the departure searched for decides.
+    for (const [when, isShown] of [
+      ["2026-12-27T23:59", false],
+      ["2026-12-28T00:00", true],
+      ["2027-01-05T23:59", true],
+      ["2027-01-06T00:00", false],
+      ["any", false],
+    ] as const) {
+      await page.goto(`${resultsPath}&when=${when}`);
+      await expect(page.getByText(nearbyCount)).toBeVisible();
+      await expect(notice, when).toHaveCount(isShown ? 1 : 0);
+    }
+
+    // "Now" is read in Japan: 2026-12-27 15:00 UTC is already the 28th.
+    await page.clock.setFixedTime(new Date("2026-12-27T15:00:00Z"));
+    await page.goto(resultsPath);
+    await expect(notice).toBeVisible();
+  });
+
   test("地図に切り替えると、位置のある施設に印を立てる", async ({ page }) => {
     await page.goto(resultsPath);
     await page.getByRole("radio", { name: "地図" }).click();
