@@ -12,6 +12,20 @@ permissions:
 
 # Actions are pinned to commit SHAs (tags can be moved); Dependabot keeps them updated.
 jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Any known vulnerability in what the site is made of; in the
+      # development tools, where they are frequent, only high and critical.
+      - run: npm audit --package-lock-only --omit=dev
+
+      - if: ${{ !cancelled() }}
+        run: npm audit --package-lock-only --audit-level=high
+
   e2e:
     runs-on: ubuntu-latest
     # The image's browsers must match @playwright/test in package.json; the
